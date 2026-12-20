@@ -42,18 +42,24 @@ info "Installing MacTahoe-Dark-blue theme ..."
 )
 ok "MacTahoe-Dark-blue theme installed."
 
-# 2. GTK4 overrides (copy, never symlink back to repo)
+# 2. GTK4 overrides (unlink MacTahoe's gtk.css/gtk-dark.css symlinks first so gtk-Dark.css is NEVER overwritten)
 GTK4_DIR="$HOME/.config/gtk-4.0"
 if [[ ! -f "$GTK4_DIR/gtk-Dark.css" ]]; then
   err "Expected $GTK4_DIR/gtk-Dark.css after MacTahoe -l install, but it was not found."
   exit 1
 fi
+rm -f "$GTK4_DIR/gtk.css" "$GTK4_DIR/gtk-dark.css" "$GTK4_DIR/tahoe-gtk4-overrides.css"
 cp -f "$REPO_ROOT/styles/tahoe-gtk4-overrides.css" "$GTK4_DIR/tahoe-gtk4-overrides.css"
 cat > "$GTK4_DIR/gtk.css" <<'EOF'
 @import url("gtk-Dark.css");
 @import url("tahoe-gtk4-overrides.css");
 EOF
 cp -f "$GTK4_DIR/gtk.css" "$GTK4_DIR/gtk-dark.css"
+GTK_DARK_SIZE="$(wc -c < "$GTK4_DIR/gtk-Dark.css")"
+if [[ "$GTK_DARK_SIZE" -le 10000 ]]; then
+  err "$GTK4_DIR/gtk-Dark.css looks truncated (${GTK_DARK_SIZE} bytes); aborting."
+  exit 1
+fi
 ok "GTK4 overrides installed (gtk-Dark.css untouched)."
 
 # 3. MacTahoe icon theme + Ubuntu Circle Show Apps icon
@@ -74,6 +80,7 @@ if [[ -f "$UBUNTU_APP_GRID_SVG" ]]; then
       "actions/24/view-app-grid.svg" \
       "apps/scalable/view-app-grid.svg"; do
       mkdir -p "$tdir/$(dirname "$rel")"
+      rm -f "$tdir/$rel"
       cp -f "$UBUNTU_APP_GRID_SVG" "$tdir/$rel"
     done
     if command -v gtk-update-icon-cache >/dev/null 2>&1; then
