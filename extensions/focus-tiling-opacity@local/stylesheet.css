@@ -126,3 +126,37 @@
   border-bottom-width: 10px !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
+
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:second-in-stack .message-source-icon,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:lower-in-stack .message-source-icon,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:second-in-stack .message-icon,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:lower-in-stack .message-icon {
+  icon-size: 1px !important;
+  width: 0px !important;
+  height: 0px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: transparent !important;
+  background-color: transparent !important;
+}
+
+/* 6. Frosted secondary buttons inside Liquid Glass system modal dialogs */
+.modal-dialog.liquid-glass-transparent .modal-dialog-button:not(:last-child),
+.modal-dialog.liquid-glass-transparent .modal-dialog-linked-button:not(:last-child) {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.modal-dialog.liquid-glass-transparent .modal-dialog-button:not(:last-child):hover,
+.modal-dialog.liquid-glass-transparent .modal-dialog-button:not(:last-child):focus,
+.modal-dialog.liquid-glass-transparent .modal-dialog-linked-button:not(:last-child):hover,
+.modal-dialog.liquid-glass-transparent .modal-dialog-linked-button:not(:last-child):focus {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.modal-dialog.liquid-glass-transparent .modal-dialog-button:not(:last-child):active,
+.modal-dialog.liquid-glass-transparent .modal-dialog-linked-button:not(:last-child):active {
+  background-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}

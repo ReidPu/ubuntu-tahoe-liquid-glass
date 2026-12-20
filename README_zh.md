@@ -74,9 +74,9 @@
 
 - **多扩展模糊叠加与 Dock 冲突**（[`scripts/03-extensions.sh`](scripts/03-extensions.sh)、[`scripts/04-patches-and-config.sh`](scripts/04-patches-and-config.sh)）：`liquid-glass`、`Blur my Shell`、`Dhruva` 与 Ubuntu 默认 Dock 同时启用时容易互相抢占面板与模糊层。脚本按职责拆分：`Blur my Shell` 仅开启 `overview` 与 `appfolder` 的壁纸模糊，关闭其余冲突模块；`Dhruva` 以纯 Dock 模式运行，启用原生 `magic-lamp` 神灯最小化、`fluid` 悬停放大（`1.2×`）及右侧 Ubuntu 圆圈应用网格图标；`liquid-glass` 负责胶囊顶栏、桌面玻璃时钟、桌面小组件（`weather`、`events`、`media`）与绑定到 `Alt+Space` 的内置玻璃启动器（保留原有 `Super+Space` 输入法切换）。
 - **胶囊顶栏在最大化时的割裂感与顶栏/Vitals 反色闪烁**（[`extensions/focus-tiling-opacity@local/`](extensions/focus-tiling-opacity@local/)）：窗口最大化或贴顶时，圆角胶囊顶栏四角会露出下方内容，而 `liquid-glass` 的自适应反色会与 `Vitals` 传感器周期刷新样式冲突导致闪烁。配套扩展在窗口最大化或贴顶时于顶栏下方挂载 `#1a1a1e` 纯色底衬，并将顶栏与快捷设置改为深色底调（`#141418`）固定白字；同时管理窗口动态透明度（聚焦 `98%`、失焦 `82%`、最大化/全屏 `100%`）。
-- **输入法切换器与 Dock 右键菜单仍是实心黑块**（[`patches/extraPopupGlassManager.js`](patches/extraPopupGlassManager.js)）：上游 `liquid-glass` 未覆盖 `Super+Space` 切换弹窗和 `Dhruva` 右键菜单，视觉上与快捷设置和桌面菜单脱节。该模块将原生 GLSL `BackdropGlass` 折射玻璃接入这两个弹窗，并精确插在 `bigPreviewContainer` 与 `menuContainer` 之间，悬停预览窗口时不会截断玻璃底板。
+- **输入法切换器、Dock 右键菜单、Alt+Tab 标题与系统弹窗仍是实心黑块**（[`patches/extraPopupGlassManager.js`](patches/extraPopupGlassManager.js)）：上游 `liquid-glass` 未覆盖 `Super+Space` 切换弹窗、`Dhruva` 右键菜单、`CoverflowAltTab`（`Alt+Tab`）窗口标题胶囊以及登出/关机/认证等系统弹窗，视觉上与快捷设置和桌面菜单脱节。该模块将原生 GLSL `BackdropGlass` 折射玻璃接入这些弹窗与标题胶囊，并精确插在 `bigPreviewContainer` 与 `menuContainer` 之间（`CoverflowAltTab` 中位于窗口预览上方、标题文字下方；系统弹窗中位于 `Lightbox` 遮罩上方、对话卡片下方），悬停预览窗口时不会截断玻璃底板。
 - **Wayland 分数缩放下 Dock 预览小窗边框缝隙与悬停重影**（[`patches/patch-liquid-glass-dhruva.py`](patches/patch-liquid-glass-dhruva.py)）：在 Wayland 分数缩放下，CSS 边框与 `St.Widget` 矩形裁剪会在预览小窗圆角边缘产生缝隙，悬停预览也容易偏移重影。补丁在 `WindowThumbnailBuilder.js` 中注入 `ThumbnailFrameEffect` 着色器，使预览小窗按桌面窗口真实比例缩放（最大化/全屏保持 `0px` 直角，浮动窗口等比微圆角），并直接在离屏纹理最外侧 `1` 物理像素上叠加抗锯齿白色边框；同时修改 `PeekManager.js`，非最小化窗口按 `buffer_rect` 1:1 淡入无重影，最小化窗口居中显示并裁掉 Wayland/GTK4 CSD 透明阴影边。
-- **日历/通知卡片大块死黑，且手改原版主题文件难维护**（[`extensions/focus-tiling-opacity@local/stylesheet.css`](extensions/focus-tiling-opacity@local/stylesheet.css)、[`styles/tahoe-gtk4-overrides.css`](styles/tahoe-gtk4-overrides.css)）：直接修改主题文件容易在更新时被覆盖，原版卡片在液态玻璃下也显得突兀。改为在 `ORIGIN_USER` 级 Shell CSS 中恢复 Ubuntu 原生长短横条 Activities 指示器，并将日历与通知卡片改为磨砂半透明；GTK4 侧不改动原版 `gtk-Dark.css`，仅通过两行 `@import` 包装文件补充深色界面的实心微玻璃高光滑块与开关。
+- **日历/通知卡片大块死黑，且手改原版主题文件难维护**（[`extensions/focus-tiling-opacity@local/stylesheet.css`](extensions/focus-tiling-opacity@local/stylesheet.css)、[`styles/tahoe-gtk4-overrides.css`](styles/tahoe-gtk4-overrides.css)）：直接修改主题文件容易在更新时被覆盖，原版卡片在液态玻璃下也显得突兀。改为在 `ORIGIN_USER` 级 Shell CSS 中恢复 Ubuntu 原生长短横条 Activities 指示器，并将日历与通知卡片改为磨砂半透明，同时隐藏堆叠通知下层穿透的应用图标；GTK4 侧不改动原版 `gtk-Dark.css`，仅通过两行 `@import` 包装文件补充深色界面的实心微玻璃高光滑块与开关。
 - **上游变动导致复现失败、软链接耦合导致删库即崩**：直接拉取上游默认分支在 GNOME 50 上容易遇到回归，而软链接安装会导致删除仓库后桌面样式和扩展失效。脚本将全部 7 个上游仓库锁定到验证过的 40 位 Commit SHA，补丁支持幂等执行（首次修改生成 `.pre-local-patch.bak` 备份并提供 `--check` 校验），且所有运行时资产均复制到用户目录，安装后删除本仓库不影响桌面。
 - **美化后难以回退、缺少原版桌面切换通道**（[`uninstall.sh`](uninstall.sh)、[`session/ubuntu-profile-switch`](session/ubuntu-profile-switch)）：脚本首次运行时创建基线备份，可通过 `uninstall.sh` 按备份恢复；同时可选基于 `dpkg-divert` 配置隔离的 `Ubuntu (macOS Tahoe)` / `Ubuntu (Vanilla)` 双桌面 Wayland 会话，切换主题、扩展、壁纸与 `gtk-4.0` 的同时保留 Dock 固定应用和输入法快捷键共享。
 
@@ -88,6 +88,15 @@
 - 普通用户身份运行（**不要**直接执行 `sudo ./install.sh`，脚本只在系统级步骤内部按需调用 `sudo`）
 
 > 在其他 Ubuntu 或 GNOME 版本上运行时，环境预检会中止安装；如需继续，可加上 `--force`。
+
+### 不同设备上的预期差异
+
+除脚本覆盖的配置外，在其它电脑上运行仍可能遇到以下 4 类客观差异：
+
+- **网络波动**：安装需访问 `github.com`（7 个仓库）和 `extensions.gnome.org`（最多 8 个扩展）。直连超时时，可选 EGO 扩展会给出警告并跳过，重跑 `./install.sh` 可复用本地缓存续装。
+- **屏幕分辨率与缩放**：默认 `glass-clock-size=240` 与 Dock `icon-size=38` 基于 `2.5K / 133%` 屏调校；在 `1080p / 100%` 屏上桌面时钟或 Dock 可能偏大，可按[常用调优配方](#常用调优配方)调小。
+- **虚拟机或弱核显性能**：默认高斯模糊（`blur-method=0`）在虚拟机或较老核显上可能掉帧，可在[常用调优配方](#常用调优配方)中切为 Dual Kawase（`blur-method 1`）。
+- **EGO 扩展版本浮动**：7 个 GitHub 仓库已锁定 40 位 Commit SHA，但 `blur-my-shell`、`Vitals`、`tasks-in-panel`、`tilingshell`、`CoverflowAltTab` 从 `extensions.gnome.org` 拉取当前最新版；若上游后续新增默认控件或选项，细微表现可能变化（追求最稳可用 `--core-only`）。
 
 ## 快速开始
 
@@ -164,6 +173,11 @@ chmod +x install.sh uninstall.sh scripts/*.sh patches/patch-liquid-glass-dhruva.
   ```bash
   dconf write /org/gnome/shell/extensions/dhruva/hover-zoom-factor 1.15
   dconf write /org/gnome/shell/extensions/dhruva/hide-mode "'none'"    # 'intelligent' | 'none' | 'always'
+  ```
+- **适配 1080p / 100% 屏幕尺寸**（调小桌面时钟与 Dock 图标）：
+  ```bash
+  dconf write /org/gnome/shell/extensions/liquid-glass/glass-clock-size 180
+  dconf write /org/gnome/shell/extensions/dhruva/icon-size 34
   ```
 - **开关桌面时钟 / 小组件 / 内置启动器**：
   ```bash

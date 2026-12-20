@@ -55,7 +55,15 @@ if [[ -f /usr/share/wayland-sessions/ubuntu-tahoe.desktop \
   if dpkg-divert --list /usr/share/wayland-sessions/ubuntu.desktop | grep -q '/usr/share/wayland-sessions/ubuntu.desktop'; then
     sudo dpkg-divert --rename --remove /usr/share/wayland-sessions/ubuntu.desktop
   fi
-  sudo python3 - "$TARGET_USER" <<'PY'
+  TARGET_UID="$(id -u "$TARGET_USER")"
+  if command -v busctl >/dev/null 2>&1 \
+     && sudo busctl call org.freedesktop.Accounts \
+        "/org/freedesktop/Accounts/User${TARGET_UID}" \
+        org.freedesktop.Accounts.User SetSession s "ubuntu" >/dev/null 2>&1; then
+    ok "Restored AccountsService default session via DBus: ubuntu"
+  else
+    warn "DBus SetSession unavailable; updating /var/lib/AccountsService/users/$TARGET_USER directly ..."
+    sudo python3 - "$TARGET_USER" <<'PY'
 import sys
 from pathlib import Path
 
@@ -66,6 +74,9 @@ lines = p.read_text(encoding="utf-8").splitlines()
 out = ["Session=ubuntu" if l.strip().startswith("Session=") else l for l in lines]
 p.write_text("\n".join(out) + "\n", encoding="utf-8")
 PY
+    sudo chmod 0644 "/var/lib/AccountsService/users/$TARGET_USER" 2>/dev/null || true
+    sudo systemctl try-reload-or-restart accounts-daemon >/dev/null 2>&1 || true
+  fi
   ok "Stock ubuntu.desktop session restored."
 fi
 

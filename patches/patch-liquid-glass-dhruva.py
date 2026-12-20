@@ -4,7 +4,8 @@
 Patches applied:
   1. liquid-glass: install dist/extraPopupGlassManager.js (copied, self-contained) and wire
      ExtraPopupGlassManager into extension.js (real GLSL glass for Super+Space
-     SwitcherPopup and Dhruva dock right-click menus).
+     SwitcherPopup, Dhruva dock right-click menus, CoverflowAltTab title pills,
+     and system ModalDialogs).
   2. dhruva: render window thumbnails in WindowThumbnailBuilder.js at exact
      proportional desktop shape (aspect ratio + corner radius: 0px for
      maximized/fullscreen, proportionally scaled radius for floating windows)
