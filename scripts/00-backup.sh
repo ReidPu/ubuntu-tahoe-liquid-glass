@@ -30,6 +30,11 @@ preflight_check
 
 step "Step 0: Pre-install baseline backup"
 
+if ! command -v dconf >/dev/null 2>&1; then
+  err "'dconf' command not found. Run scripts/01-deps.sh first (installs dconf-cli)."
+  exit 1
+fi
+
 if [[ -f "$BACKUP_DIR/timestamp.txt" ]]; then
   info "Baseline backup already exists ($(cat "$BACKUP_DIR/timestamp.txt")): $BACKUP_DIR"
   info "Refusing to overwrite original clean baseline."

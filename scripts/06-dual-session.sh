@@ -176,8 +176,16 @@ X-GDM-CanRunHeadless=true
 EOF
 sudo chmod 0644 /usr/share/wayland-sessions/ubuntu-vanilla.desktop
 
-# 5. Set default AccountsService session for the current user
-sudo python3 - "$TARGET_USER" <<'PY'
+# 5. Set default AccountsService session for the current user (prefer DBus so accounts-daemon updates in memory)
+TARGET_UID="$(id -u "$TARGET_USER")"
+if command -v busctl >/dev/null 2>&1 \
+   && sudo busctl call org.freedesktop.Accounts \
+      "/org/freedesktop/Accounts/User${TARGET_UID}" \
+      org.freedesktop.Accounts.User SetSession s "ubuntu-tahoe" >/dev/null 2>&1; then
+  ok "Set AccountsService default session via DBus: ubuntu-tahoe"
+else
+  warn "DBus SetSession unavailable; updating /var/lib/AccountsService/users/$TARGET_USER directly ..."
+  sudo python3 - "$TARGET_USER" <<'PY'
 import sys
 from pathlib import Path
 
@@ -210,6 +218,8 @@ if in_user and not set_session:
 
 p.write_text("\n".join(out) + "\n", encoding="utf-8")
 PY
-sudo chmod 0644 "/var/lib/AccountsService/users/$TARGET_USER" || true
+  sudo chmod 0644 "/var/lib/AccountsService/users/$TARGET_USER" || true
+  sudo systemctl try-reload-or-restart accounts-daemon >/dev/null 2>&1 || true
+fi
 
 ok "Dual Wayland sessions installed. Default session for '$TARGET_USER' set to Ubuntu (macOS Tahoe)."

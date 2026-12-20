@@ -34,7 +34,7 @@ Options:
   -h, --help            Show this help
 
 Individual step scripts can also be executed standalone under ./scripts/:
-  00-backup.sh -> 01-deps.sh -> 02-themes-wallpapers.sh -> 03-extensions.sh
+  01-deps.sh -> 00-backup.sh -> 02-themes-wallpapers.sh -> 03-extensions.sh
   -> 04-patches-and-config.sh -> 05-gdm-theme.sh (opt) -> 06-dual-session.sh (opt)
 EOF
 }
@@ -159,8 +159,19 @@ FORCE_FLAG=()
 WALL_FLAG=()
 [[ "$KEEP_WALLPAPER" -eq 1 ]] && WALL_FLAG+=(--keep-wallpaper)
 
-bash "$REPO_ROOT/scripts/00-backup.sh" "${FORCE_FLAG[@]}"
+on_install_error() {
+  local exit_code="$?"
+  echo "" >&2
+  echo "================================================================" >&2
+  err "Installation aborted with exit code ${exit_code}."
+  err "Do NOT log out yet — review the error message above and re-run ./install.sh."
+  echo "================================================================" >&2
+}
+trap on_install_error ERR
+
+# Install APT dependencies first so dconf/python3/git/xmllint are guaranteed ready.
 bash "$REPO_ROOT/scripts/01-deps.sh" "${FORCE_FLAG[@]}"
+bash "$REPO_ROOT/scripts/00-backup.sh" "${FORCE_FLAG[@]}"
 bash "$REPO_ROOT/scripts/02-themes-wallpapers.sh" "${FORCE_FLAG[@]}"
 bash "$REPO_ROOT/scripts/03-extensions.sh" --extras "$EXTRAS_MODE" "${FORCE_FLAG[@]}"
 bash "$REPO_ROOT/scripts/04-patches-and-config.sh" "${WALL_FLAG[@]}" "${FORCE_FLAG[@]}"

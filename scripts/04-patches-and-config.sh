@@ -197,6 +197,7 @@ for uuid in "$USER_THEME_UUID" "$FTO_UUID" "$LG_UUID" "$DHRUVA_UUID" "$BMS_UUID"
   fi
 done
 
+dconf write /org/gnome/shell/disable-user-extensions "false"
 ENABLE_CSV="$(IFS=,; echo "${TO_ENABLE[*]}")"
 DISABLE_CSV="$(IFS=,; echo "${CONFLICTING_EXTS[*]}")"
 update_extension_lists "$ENABLE_CSV" "$DISABLE_CSV"

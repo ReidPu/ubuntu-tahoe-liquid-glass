@@ -29,7 +29,9 @@ PACKAGES=(
   curl
   python3
   dconf-cli
+  libglib2.0-bin
   libglib2.0-dev-bin
+  libxml2-utils
   sassc
   imagemagick
   unzip
