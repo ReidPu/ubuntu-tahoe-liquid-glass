@@ -216,6 +216,17 @@ if extension_exists "compiz-windows-effect@hermes83.github.com"; then
   dconf write /org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/preset "'R'"
 fi
 
+# 7d. Tiling Shell tuning (disable top-edge Snap Assistant layout bar when dragging windows)
+if extension_exists "tilingshell@ferrarodomenico.com"; then
+  TS_ROOT="/org/gnome/shell/extensions/tilingshell"
+  dconf write "$TS_ROOT/enable-snap-assist" "false"
+  dconf write "$TS_ROOT/enable-window-border" "false"
+  dconf write "$TS_ROOT/enable-smart-window-border-radius" "true"
+  dconf write "$TS_ROOT/edge-tiling-mode" "'adaptive'"
+  dconf write "$TS_ROOT/enable-blur-selected-tilepreview" "true"
+  dconf write "$TS_ROOT/enable-blur-snap-assistant" "true"
+fi
+
 # 8. Enable installed extensions and disable conflicting ones (strictly disjoint)
 TO_ENABLE=()
 for uuid in "$USER_THEME_UUID" "$FTO_UUID" "$LG_UUID" "$DHRUVA_UUID" "$BMS_UUID" "${CURATED_EXTS[@]}" "${FULL_EXTRA_EXTS[@]}"; do
