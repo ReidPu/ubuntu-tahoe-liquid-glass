@@ -81,42 +81,48 @@
 }
 
 /* 5. Frosted translucent cards inside Liquid Glass Calendar / Notification Center */
-.popup-menu-boxpointer.liquid-glass-menu-root .calendar {
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .calendar {
   background-color: rgba(255, 255, 255, 0.16) !important;
   border: 1px solid rgba(255, 255, 255, 0.18) !important;
   border-radius: 22px !important;
 }
 
-.popup-menu-boxpointer.liquid-glass-menu-root .events-button,
-.popup-menu-boxpointer.liquid-glass-menu-root .world-clocks-button,
-.popup-menu-boxpointer.liquid-glass-menu-root .weather-button {
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .events-button,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .world-clocks-button,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .weather-button {
   background-color: rgba(255, 255, 255, 0.13) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 16px !important;
   box-shadow: none !important;
 }
 
-.popup-menu-boxpointer.liquid-glass-menu-root .message {
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message {
   background-color: rgba(255, 255, 255, 0.13) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   border-radius: 20px !important;
   box-shadow: none !important;
 }
 
-.popup-menu-boxpointer.liquid-glass-menu-root .message:hover,
-.popup-menu-boxpointer.liquid-glass-menu-root .message:focus,
-.popup-menu-boxpointer.liquid-glass-menu-root .events-button:hover,
-.popup-menu-boxpointer.liquid-glass-menu-root .events-button:focus,
-.popup-menu-boxpointer.liquid-glass-menu-root .world-clocks-button:hover,
-.popup-menu-boxpointer.liquid-glass-menu-root .world-clocks-button:focus,
-.popup-menu-boxpointer.liquid-glass-menu-root .weather-button:hover,
-.popup-menu-boxpointer.liquid-glass-menu-root .weather-button:focus {
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:hover,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:focus,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .events-button:hover,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .events-button:focus,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .world-clocks-button:hover,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .world-clocks-button:focus,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .weather-button:hover,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .weather-button:focus {
   background-color: rgba(255, 255, 255, 0.21) !important;
   border-color: rgba(255, 255, 255, 0.24) !important;
 }
 
-.popup-menu-boxpointer.liquid-glass-menu-root .message:second-in-stack,
-.popup-menu-boxpointer.liquid-glass-menu-root .message:lower-in-stack {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:second-in-stack,
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:lower-in-stack {
+  background-color: transparent !important;
+  border: 0 solid transparent !important;
+  box-shadow: none !important;
+}
+
+.popup-menu-boxpointer .liquid-glass-transparent.liquid-glass-menu-root .message:second-in-stack {
+  border-bottom-width: 10px !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }

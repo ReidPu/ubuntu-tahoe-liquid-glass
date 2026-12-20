@@ -2,7 +2,7 @@
 
 # Ubuntu Tahoe Liquid Glass
 
-一组模块化、可复现的配置脚本，用于将 Ubuntu 26.04 LTS（GNOME 50，Wayland）的默认桌面配置为 macOS Tahoe 与液态玻璃风格。
+面向 Ubuntu 26.04 LTS（GNOME 50，Wayland）的 macOS Tahoe + 液态玻璃配置方案：整合上游主题与扩展，并通过源码补丁、配套扩展和会话隔离解决多扩展冲突、视觉割裂与分数缩放错位问题。
 
 <p>
   <img src="https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?style=flat-square&logo=ubuntu&logoColor=white" alt="Ubuntu 26.04 LTS">
@@ -20,7 +20,7 @@
 <p>
   <a href="#动态演示">动态演示</a> •
   <a href="#效果截图">效果截图</a> •
-  <a href="#核心特性">核心特性</a> •
+  <a href="#解决了什么问题">解决的问题</a> •
   <a href="#快速开始">快速开始</a> •
   <a href="#模块化脚本">脚本说明</a> •
   <a href="#常用调优配方">调优配方</a> •
@@ -68,18 +68,17 @@
 
 </details>
 
-## 核心特性
+## 解决了什么问题
 
-- **液态玻璃界面**：整条胶囊顶栏、深色底调（`#141418`）快捷设置、磨砂日历与通知卡片、通透的桌面右键菜单、桌面玻璃时钟、桌面小组件（`weather`、`events`、`media`），以及绑定到 `Alt+Space` 的内置玻璃启动器（保留原有 `Super+Space` 输入法切换）。
-- **内置本地源码补丁**（[`patches/`](patches/)）：支持幂等执行，首次修改前自动备份为 `.pre-local-patch.bak`：
-  - `extraPopupGlassManager.js`：将原生 `liquid-glass` 的 GLSL `BackdropGlass` 折射玻璃接入 `Super+Space` 输入法切换器与 `Dhruva` Dock 右键菜单，插在 `bigPreviewContainer` 与 `menuContainer` 之间，悬停预览时不会截断玻璃底板。
-  - `ThumbnailFrameEffect` 着色器（`WindowThumbnailBuilder.js`）：Dock 右键预览小窗按窗口在桌面上的比例缩放（最大化/全屏窗口保持 `0px` 直角，浮动窗口按比例保留微圆角），并在离屏纹理最外侧 `1` 物理像素上直接绘制抗锯齿白色边框，消除分数缩放下的缝隙。
-  - `PeekManager.js`：悬停非最小化窗口时按 `buffer_rect` 1:1 对齐，仅做淡入，不出现偏移重影；最小化窗口居中显示，并裁掉 Wayland/GTK4 CSD 的透明阴影边。
-- **内置 `focus-tiling-opacity@local` 扩展**（[`extensions/focus-tiling-opacity@local/`](extensions/focus-tiling-opacity@local/)）：控制窗口动态透明度（聚焦 `98%`、失焦 `82%`、最大化/全屏 `100%`），在窗口最大化或贴顶时为顶栏加上 `#1a1a1e` 纯色底衬；同时通过 `ORIGIN_USER` 级 Shell CSS 恢复 Ubuntu 原生长短横条 Activities 指示器，并将日历与通知卡片改为磨砂半透明。
-- **GTK4 样式覆盖**（[`styles/tahoe-gtk4-overrides.css`](styles/tahoe-gtk4-overrides.css)）：不改动原版 `gtk-Dark.css`，只通过两行 `@import` 包装文件为深色界面补充实心微玻璃高光滑块与开关。
-- **`Blur my Shell` 与 `Dhruva` Dock 配合**：`Blur my Shell` 仅开启 `overview` 与 `appfolder` 的壁纸模糊，关闭其余可能冲突的模块；`Dhruva` 以纯 Dock 模式运行，启用原生 `magic-lamp` 神灯最小化、`fluid` 悬停放大（`1.4×`）以及右侧 Ubuntu 圆圈应用网格图标。
-- **安装资产独立复制**：运行时文件（`focus-tiling-opacity@local`、`tahoe-gtk4-overrides.css`、`extraPopupGlassManager.js`）均复制到用户目录，安装后删除本仓库也不会影响桌面。
-- **双桌面会话与回滚**：可选配置 `Ubuntu (macOS Tahoe)` / `Ubuntu (Vanilla)` 登录会话切换（Dock 固定应用和输入法快捷键在两个会话间共享），也可通过 [`uninstall.sh`](uninstall.sh) 按首次安装前的基线备份恢复。
+本项目基于 `MacTahoe`、`liquid-glass`、`dhruva`、`blur-my-shell` 等上游开源项目，但直接组合它们在 Ubuntu 26.04（GNOME 50，Wayland）上会出现渲染冲突、局部视觉割裂、分数缩放错位以及难以回退等问题。下面列出本仓库额外编写的源码补丁、配套扩展与脚本具体解决了哪些问题：
+
+- **多扩展模糊叠加与 Dock 冲突**（[`scripts/03-extensions.sh`](scripts/03-extensions.sh)、[`scripts/04-patches-and-config.sh`](scripts/04-patches-and-config.sh)）：`liquid-glass`、`Blur my Shell`、`Dhruva` 与 Ubuntu 默认 Dock 同时启用时容易互相抢占面板与模糊层。脚本按职责拆分：`Blur my Shell` 仅开启 `overview` 与 `appfolder` 的壁纸模糊，关闭其余冲突模块；`Dhruva` 以纯 Dock 模式运行，启用原生 `magic-lamp` 神灯最小化、`fluid` 悬停放大（`1.4×`）及右侧 Ubuntu 圆圈应用网格图标；`liquid-glass` 负责胶囊顶栏、桌面玻璃时钟、桌面小组件（`weather`、`events`、`media`）与绑定到 `Alt+Space` 的内置玻璃启动器（保留原有 `Super+Space` 输入法切换）。
+- **胶囊顶栏在最大化时的割裂感与顶栏/Vitals 反色闪烁**（[`extensions/focus-tiling-opacity@local/`](extensions/focus-tiling-opacity@local/)）：窗口最大化或贴顶时，圆角胶囊顶栏四角会露出下方内容，而 `liquid-glass` 的自适应反色会与 `Vitals` 传感器周期刷新样式冲突导致闪烁。配套扩展在窗口最大化或贴顶时于顶栏下方挂载 `#1a1a1e` 纯色底衬，并将顶栏与快捷设置改为深色底调（`#141418`）固定白字；同时管理窗口动态透明度（聚焦 `98%`、失焦 `82%`、最大化/全屏 `100%`）。
+- **输入法切换器与 Dock 右键菜单仍是实心黑块**（[`patches/extraPopupGlassManager.js`](patches/extraPopupGlassManager.js)）：上游 `liquid-glass` 未覆盖 `Super+Space` 切换弹窗和 `Dhruva` 右键菜单，视觉上与快捷设置和桌面菜单脱节。该模块将原生 GLSL `BackdropGlass` 折射玻璃接入这两个弹窗，并精确插在 `bigPreviewContainer` 与 `menuContainer` 之间，悬停预览窗口时不会截断玻璃底板。
+- **Wayland 分数缩放下 Dock 预览小窗边框缝隙与悬停重影**（[`patches/patch-liquid-glass-dhruva.py`](patches/patch-liquid-glass-dhruva.py)）：在 Wayland 分数缩放下，CSS 边框与 `St.Widget` 矩形裁剪会在预览小窗圆角边缘产生缝隙，悬停预览也容易偏移重影。补丁在 `WindowThumbnailBuilder.js` 中注入 `ThumbnailFrameEffect` 着色器，使预览小窗按桌面窗口真实比例缩放（最大化/全屏保持 `0px` 直角，浮动窗口等比微圆角），并直接在离屏纹理最外侧 `1` 物理像素上叠加抗锯齿白色边框；同时修改 `PeekManager.js`，非最小化窗口按 `buffer_rect` 1:1 淡入无重影，最小化窗口居中显示并裁掉 Wayland/GTK4 CSD 透明阴影边。
+- **日历/通知卡片大块死黑，且手改原版主题文件难维护**（[`extensions/focus-tiling-opacity@local/stylesheet.css`](extensions/focus-tiling-opacity@local/stylesheet.css)、[`styles/tahoe-gtk4-overrides.css`](styles/tahoe-gtk4-overrides.css)）：直接修改主题文件容易在更新时被覆盖，原版卡片在液态玻璃下也显得突兀。改为在 `ORIGIN_USER` 级 Shell CSS 中恢复 Ubuntu 原生长短横条 Activities 指示器，并将日历与通知卡片改为磨砂半透明；GTK4 侧不改动原版 `gtk-Dark.css`，仅通过两行 `@import` 包装文件补充深色界面的实心微玻璃高光滑块与开关。
+- **上游变动导致复现失败、软链接耦合导致删库即崩**：直接拉取上游默认分支在 GNOME 50 上容易遇到回归，而软链接安装会导致删除仓库后桌面样式和扩展失效。脚本将全部 7 个上游仓库锁定到验证过的 40 位 Commit SHA，补丁支持幂等执行（首次修改生成 `.pre-local-patch.bak` 备份并提供 `--check` 校验），且所有运行时资产均复制到用户目录，安装后删除本仓库不影响桌面。
+- **美化后难以回退、缺少原版桌面切换通道**（[`uninstall.sh`](uninstall.sh)、[`session/ubuntu-profile-switch`](session/ubuntu-profile-switch)）：脚本首次运行时创建基线备份，可通过 `uninstall.sh` 按备份恢复；同时可选基于 `dpkg-divert` 配置隔离的 `Ubuntu (macOS Tahoe)` / `Ubuntu (Vanilla)` 双桌面 Wayland 会话，切换主题、扩展、壁纸与 `gtk-4.0` 的同时保留 Dock 固定应用和输入法快捷键共享。
 
 ## 环境要求
 

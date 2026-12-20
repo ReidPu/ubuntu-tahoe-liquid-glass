@@ -2,7 +2,7 @@
 
 # Ubuntu Tahoe Liquid Glass
 
-Modular, reproducible setup scripts for configuring a clean Ubuntu 26.04 LTS (GNOME 50, Wayland) desktop with macOS Tahoe theming and Liquid Glass effects.
+A macOS Tahoe + Liquid Glass setup for Ubuntu 26.04 LTS (GNOME 50, Wayland): integrates upstream themes and extensions, with source patches, a companion extension, and session isolation to resolve multi-extension conflicts, visual mismatches, and fractional-scaling glitches.
 
 <p>
   <img src="https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420?style=flat-square&logo=ubuntu&logoColor=white" alt="Ubuntu 26.04 LTS">
@@ -20,7 +20,7 @@ Modular, reproducible setup scripts for configuring a clean Ubuntu 26.04 LTS (GN
 <p>
   <a href="#live-demos">Live Demos</a> •
   <a href="#screenshots">Screenshots</a> •
-  <a href="#highlights">Highlights</a> •
+  <a href="#what-this-solves">What It Solves</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#modular-scripts">Scripts</a> •
   <a href="#customization-recipes">Tweaks</a> •
@@ -68,18 +68,17 @@ Modular, reproducible setup scripts for configuring a clean Ubuntu 26.04 LTS (GN
 
 </details>
 
-## Highlights
+## What This Solves
 
-- **Liquid Glass Surfaces**: Pill top bar, dark-tinted (`#141418`) Quick Settings, frosted Calendar and Notification cards, translucent desktop right-click menu, desktop glass clock, desktop widgets (`weather`, `events`, `media`), and the built-in glass Launcher on `Alt+Space` (keeps your `Super+Space` input switcher).
-- **Bundled Source Patches** ([`patches/`](patches/)): Applied idempotently with automatic `.pre-local-patch.bak` backups on first modification:
-  - `extraPopupGlassManager.js`: Extends native `liquid-glass` GLSL `BackdropGlass` refraction to the `Super+Space` SwitcherPopup and `Dhruva` Dock right-click menu, layered between `bigPreviewContainer` and `menuContainer` so hover previews do not slice the glass card.
-  - `ThumbnailFrameEffect` shader (`WindowThumbnailBuilder.js`): Renders Dock right-click window previews proportional to the window's desktop shape (`0px` corners for maximized/fullscreen windows, proportionally scaled radius for floating windows) with an anti-aliased `1px` border composited directly over the outermost pixel to avoid gaps under fractional scaling.
-  - `PeekManager.js`: Aligns non-minimized hover previews 1:1 with `buffer_rect` (opacity fade only, without offset ghosting) and crops Wayland/GTK4 CSD shadow margins on minimized previews.
-- **Bundled `focus-tiling-opacity@local` Extension** ([`extensions/focus-tiling-opacity@local/`](extensions/focus-tiling-opacity@local/)): Dynamic window opacity (`98%` focused, `82%` unfocused, `100%` maximized/fullscreen), a `#1a1a1e` top-bar backdrop when a window maximizes or touches the top edge, Ubuntu's native long-short pill Activities indicator, and frosted Calendar/Notification cards via `ORIGIN_USER` Shell CSS.
-- **Non-destructive GTK4 Overrides** ([`styles/tahoe-gtk4-overrides.css`](styles/tahoe-gtk4-overrides.css)): Leaves generated `gtk-Dark.css` unmodified and loads glossy dark-canvas sliders and switches through 2-line `@import` wrappers.
-- **`Blur my Shell` and `Dhruva` Dock Setup**: `Blur my Shell` is enabled only for **Overview & App Grid** (with other conflicting modules disabled). `Dhruva` runs in dock-only mode with native `magic-lamp` minimize animation, `fluid` hover zoom (`1.4×`), and Ubuntu's Circle of Friends Show Apps icon.
-- **Self-Contained Runtime Assets**: Runtime files (`focus-tiling-opacity@local`, `tahoe-gtk4-overrides.css`, `extraPopupGlassManager.js`) are copied into user directories, so deleting the cloned repo afterward does not break your desktop.
-- **Isolated Dual Wayland Sessions & Rollback**: Optional `Ubuntu (macOS Tahoe)` vs `Ubuntu (Vanilla)` session switcher on GDM (keeps pinned Dock apps and input shortcuts shared), plus [`uninstall.sh`](uninstall.sh) to restore your pre-install baseline.
+This project builds on upstream work such as `MacTahoe`, `liquid-glass`, `dhruva`, and `blur-my-shell`. Combining them directly on Ubuntu 26.04 (GNOME 50, Wayland) causes rendering conflicts, mismatched surfaces, fractional-scaling glitches, and hard-to-undo changes. Below is what the patches, companion extension, and scripts in this repository fix:
+
+- **Blur layering and Dock conflicts across extensions** ([`scripts/03-extensions.sh`](scripts/03-extensions.sh), [`scripts/04-patches-and-config.sh`](scripts/04-patches-and-config.sh)): Running `liquid-glass`, `Blur my Shell`, `Dhruva`, and the stock Ubuntu Dock together leads to competing panel and blur layers. The setup splits responsibilities: `Blur my Shell` handles only `overview` and `appfolder` wallpaper blur (other conflicting modules are disabled); `Dhruva` runs in dock-only mode with native `magic-lamp` minimize, `fluid` hover zoom (`1.4×`), and Ubuntu's Circle of Friends Show Apps icon; `liquid-glass` provides the pill top bar, desktop glass clock, desktop widgets (`weather`, `events`, `media`), and the built-in glass Launcher on `Alt+Space` (preserving `Super+Space` input switching).
+- **Top-bar seam on maximized windows and adaptive text flicker with Vitals** ([`extensions/focus-tiling-opacity@local/`](extensions/focus-tiling-opacity@local/)): A floating pill top bar leaves exposed corners when windows maximize or touch the top edge, while `liquid-glass`'s adaptive contrast conflicts with periodic `Vitals` style refreshes and flickers. The companion extension fades in a `#1a1a1e` solid backdrop beneath the top bar when a window maximizes or touches the top edge, switches the top bar and Quick Settings to dark-tinted (`#141418`) glass with fixed white text, and manages dynamic window opacity (`98%` focused, `82%` unfocused, `100%` maximized/fullscreen).
+- **Opaque black SwitcherPopup and Dock right-click menu** ([`patches/extraPopupGlassManager.js`](patches/extraPopupGlassManager.js)): Upstream `liquid-glass` does not theme the `Super+Space` input switcher or `Dhruva`'s right-click menu, leaving them out of place next to Quick Settings and the desktop menu. This module attaches native GLSL `BackdropGlass` refraction to both popups, inserted cleanly between `bigPreviewContainer` and `menuContainer` so hovering a window preview does not slice the glass backing.
+- **Fractional-scaling border gaps and hover ghosting on Dock previews** ([`patches/patch-liquid-glass-dhruva.py`](patches/patch-liquid-glass-dhruva.py)): Under Wayland fractional scaling, CSS borders and `St.Widget` rectangular clipping leave gaps around rounded window preview corners, and hover previews can shift or ghost. The patch injects a `ThumbnailFrameEffect` shader into `WindowThumbnailBuilder.js` to render thumbnails proportional to the window's desktop shape (`0px` corners for maximized/fullscreen windows, proportionally scaled radius for floating windows) with an anti-aliased `1px` white border composited directly over the outermost physical texture pixel. It also updates `PeekManager.js` so non-minimized previews fade in 1:1 with `buffer_rect`, and minimized previews center with Wayland/GTK4 CSD shadow margins cropped.
+- **Heavy black Calendar/Notification cards and fragile edits to upstream themes** ([`extensions/focus-tiling-opacity@local/stylesheet.css`](extensions/focus-tiling-opacity@local/stylesheet.css), [`styles/tahoe-gtk4-overrides.css`](styles/tahoe-gtk4-overrides.css)): Editing generated theme files directly breaks easily on updates, and stock cards look stark inside Liquid Glass popups. Instead, `ORIGIN_USER` Shell CSS restores Ubuntu's native long-short pill Activities indicator and styles Calendar and Notification cards as frosted translucent surfaces, while GTK4 leaves `gtk-Dark.css` untouched and loads glossy dark-canvas sliders and switches via 2-line `@import` wrappers.
+- **Upstream drift and symlink breakage**: Pulling upstream `HEAD` risks GNOME 50 regressions, and symlinking runtime files means deleting the repo breaks the desktop. All 7 upstream repositories are pinned to verified 40-character Commit SHAs, patches run idempotently (creating `.pre-local-patch.bak` backups and supporting `--check`), and every runtime asset is copied into user directories so deleting the cloned repo afterward does not affect your desktop.
+- **No clean rollback or stock session fallback** ([`uninstall.sh`](uninstall.sh), [`session/ubuntu-profile-switch`](session/ubuntu-profile-switch)): A baseline backup is captured on first run so `uninstall.sh` can revert changes. An optional `dpkg-divert` dual-session setup adds isolated `Ubuntu (macOS Tahoe)` and `Ubuntu (Vanilla)` Wayland sessions that switch themes, extensions, wallpapers, and `gtk-4.0` while sharing pinned Dock apps and keyboard shortcuts.
 
 ## Requirements
 
