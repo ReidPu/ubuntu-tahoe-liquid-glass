@@ -1,0 +1,7 @@
+{
+  "uuid": "focus-tiling-opacity@local",
+  "name": "Focus & Tiling Window Opacity",
+  "description": "Keeps focused and Tiling Shell tiled layout windows at 98% opacity while dimming unfocused windows to 82%.",
+  "shell-version": ["50"],
+  "version": 1
+}

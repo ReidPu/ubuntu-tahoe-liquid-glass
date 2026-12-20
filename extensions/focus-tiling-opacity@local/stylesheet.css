@@ -1,0 +1,122 @@
+/* Minimal ORIGIN_USER overrides for liquid-glass Phase 1a (no BMS dead rules) */
+
+/* 0. Dynamic solid dark-grey rectangular backdrop behind the top-bar pill when windows touch the top */
+.top-bar-solid-backdrop {
+  background-color: #1a1a1e;
+}
+
+/* 1. Crisp white panel text (top bar uses dark-tinted glass with adaptive text color OFF) */
+#panel,
+#panel .panel-button,
+#panel .panel-button:hover,
+#panel .panel-button:active,
+#panel .panel-button:focus,
+#panel .panel-button:checked {
+  color: #ffffff;
+}
+
+/* 1b. Restore Ubuntu native long-and-short horizontal pill Activities indicator */
+#panel .panel-button#panelActivities {
+  background-image: none;
+  width: auto;
+  height: auto;
+  font-size: 1em;
+  color: #ffffff;
+  -natural-hpadding: 12px;
+}
+
+#panel .panel-button#panelActivities > * {
+  width: auto;
+}
+
+#panel .panel-button#panelActivities StBoxLayout {
+  padding: 0 0.2045em;
+  spacing: 5px;
+}
+
+#panel .panel-button#panelActivities .workspace-dot {
+  border-radius: 999px;
+  min-width: 0.5455em;
+  min-height: 0.5455em;
+  background-color: #ffffff;
+}
+
+#panel:overview .panel-button#panelActivities .workspace-dot {
+  background-color: #fafafb;
+}
+
+/* 2. Quick Settings outer shell transparency & margin alignment for Whole menu glass */
+.quick-settings {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+/* 3. Quick Settings slider (6px track, accent fill, 18px circular handle) */
+.quick-settings .slider {
+  height: 20px;
+  color: #f4f6fa;
+  -slider-handle-radius: 9px;
+  -barlevel-height: 6px;
+  -barlevel-background-color: rgba(255, 255, 255, 0.20);
+  -barlevel-active-background-color: -st-accent-color;
+  -barlevel-overdrive-color: #ED5F5D;
+  -barlevel-overdrive-separator-width: 1px;
+}
+
+.quick-settings .slider:hover,
+.quick-settings .slider:active,
+.quick-settings .slider:focus {
+  color: #ffffff;
+  -barlevel-active-background-color: -st-accent-color;
+}
+
+/* 4. SwitcherPopup accent highlight (Super+Space / Alt+Tab) */
+.switcher-list .switcher-list-item-container .item-box:focus,
+.switcher-list .switcher-list-item-container .item-box:selected,
+.switcher-list .switcher-list-item-container .item-box:selected:hover {
+  background-color: -st-accent-color !important;
+  color: #ffffff !important;
+}
+
+/* 5. Frosted translucent cards inside Liquid Glass Calendar / Notification Center */
+.popup-menu-boxpointer.liquid-glass-menu-root .calendar {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 22px !important;
+}
+
+.popup-menu-boxpointer.liquid-glass-menu-root .events-button,
+.popup-menu-boxpointer.liquid-glass-menu-root .world-clocks-button,
+.popup-menu-boxpointer.liquid-glass-menu-root .weather-button {
+  background-color: rgba(255, 255, 255, 0.13) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+.popup-menu-boxpointer.liquid-glass-menu-root .message {
+  background-color: rgba(255, 255, 255, 0.13) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+
+.popup-menu-boxpointer.liquid-glass-menu-root .message:hover,
+.popup-menu-boxpointer.liquid-glass-menu-root .message:focus,
+.popup-menu-boxpointer.liquid-glass-menu-root .events-button:hover,
+.popup-menu-boxpointer.liquid-glass-menu-root .events-button:focus,
+.popup-menu-boxpointer.liquid-glass-menu-root .world-clocks-button:hover,
+.popup-menu-boxpointer.liquid-glass-menu-root .world-clocks-button:focus,
+.popup-menu-boxpointer.liquid-glass-menu-root .weather-button:hover,
+.popup-menu-boxpointer.liquid-glass-menu-root .weather-button:focus {
+  background-color: rgba(255, 255, 255, 0.21) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+.popup-menu-boxpointer.liquid-glass-menu-root .message:second-in-stack,
+.popup-menu-boxpointer.liquid-glass-menu-root .message:lower-in-stack {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}

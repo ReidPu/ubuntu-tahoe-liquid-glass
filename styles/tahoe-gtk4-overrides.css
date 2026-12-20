@@ -1,0 +1,308 @@
+/* ==========================================================================
+ * Tahoe GTK4 / Libadwaita Overrides
+ * Single source of truth for Ubuntu (macOS Tahoe) prefer-dark canvas.
+ * Loaded via tahoe/gtk-4.0/{gtk,gtk-dark}.css wrapper files after gtk-Dark.css.
+ * Leaves generated gtk-Dark.css byte-for-byte unmodified.
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. Scale trough, highlight & fill (6px visible dark-canvas track + accent)
+ * -------------------------------------------------------------------------- */
+scale > trough,
+.osd scale > trough,
+modelbutton:hover scale > trough,
+row:selected scale > trough,
+infobar scale > trough {
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.40), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+scale:not(.vertical) > trough,
+scale.horizontal > trough,
+.osd scale.horizontal > trough,
+modelbutton:hover scale.horizontal > trough,
+row:selected scale.horizontal > trough,
+infobar scale.horizontal > trough {
+  min-height: 6px;
+}
+
+scale.vertical > trough,
+.osd scale.vertical > trough,
+modelbutton:hover scale.vertical > trough,
+row:selected scale.vertical > trough,
+infobar scale.vertical > trough {
+  min-width: 6px;
+}
+
+scale > trough:disabled,
+modelbutton:hover scale > trough:disabled,
+row:selected scale > trough:disabled,
+infobar scale > trough:disabled {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+scale > trough > highlight,
+scale > trough > highlight:hover,
+scale > trough > highlight:active,
+scale:hover > trough > highlight,
+scale:active > trough > highlight,
+.osd scale > trough highlight,
+modelbutton:hover scale > trough > highlight,
+row:selected scale > trough > highlight,
+infobar scale > trough > highlight,
+scale > trough > fill {
+  border-radius: 9999px;
+  background-color: @accent_bg_color;
+  background-image: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+scale > trough > highlight:disabled,
+modelbutton:hover scale > trough > highlight:disabled,
+row:selected scale > trough > highlight:disabled,
+infobar scale > trough > highlight:disabled,
+scale > trough > fill:disabled {
+  background-color: alpha(@accent_bg_color, 0.55);
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Scale slider thumb (18px solid glossy circle; zero jump, zero assets)
+ *    Enumerates all horizontal/vertical x marks x fine-tune variants up to
+ *    specificity (0,5,3) to override gtk-Dark.css PNG/SVG rules cleanly.
+ * -------------------------------------------------------------------------- */
+
+/* Base state */
+scale > trough > slider,
+scale.horizontal:not(.marks-before):not(.marks-after) > trough > slider,
+scale.horizontal.marks-before:not(.marks-after) > trough > slider,
+scale.horizontal.marks-after:not(.marks-before) > trough > slider,
+scale.horizontal.marks-before.marks-after > trough > slider,
+scale.horizontal.fine-tune > trough > slider,
+scale.horizontal:not(.marks-before):not(.marks-after).fine-tune > trough > slider,
+scale.horizontal.marks-before:not(.marks-after).fine-tune > trough > slider,
+scale.horizontal.marks-after:not(.marks-before).fine-tune > trough > slider,
+scale.horizontal.marks-before.marks-after.fine-tune > trough > slider,
+scale.vertical:not(.marks-before):not(.marks-after) > trough > slider,
+scale.vertical.marks-before:not(.marks-after) > trough > slider,
+scale.vertical.marks-after:not(.marks-before) > trough > slider,
+scale.vertical.marks-before.marks-after > trough > slider,
+scale.vertical.fine-tune > trough > slider,
+scale.vertical:not(.marks-before):not(.marks-after).fine-tune > trough > slider,
+scale.vertical.marks-before:not(.marks-after).fine-tune > trough > slider,
+scale.vertical.marks-after:not(.marks-before).fine-tune > trough > slider,
+scale.vertical.marks-before.marks-after.fine-tune > trough > slider {
+  min-width: 18px;
+  min-height: 18px;
+  margin: -6px;
+  padding: 0;
+  border: none;
+  border-style: none;
+  border-radius: 9999px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #edf2f8 52%, #cfd8e4 100%);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.35), 0 2px 5px rgba(0, 0, 0, 0.45);
+  transform: none;
+  transition: background 150ms cubic-bezier(0, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* Hover state */
+scale > trough > slider:hover,
+scale.horizontal:not(.marks-before):not(.marks-after) > trough > slider:hover,
+scale.horizontal.marks-before:not(.marks-after) > trough > slider:hover,
+scale.horizontal.marks-after:not(.marks-before) > trough > slider:hover,
+scale.horizontal.marks-before.marks-after > trough > slider:hover,
+scale.horizontal.fine-tune > trough > slider:hover,
+scale.horizontal:not(.marks-before):not(.marks-after).fine-tune > trough > slider:hover,
+scale.horizontal.marks-before:not(.marks-after).fine-tune > trough > slider:hover,
+scale.horizontal.marks-after:not(.marks-before).fine-tune > trough > slider:hover,
+scale.horizontal.marks-before.marks-after.fine-tune > trough > slider:hover,
+scale.vertical:not(.marks-before):not(.marks-after) > trough > slider:hover,
+scale.vertical.marks-before:not(.marks-after) > trough > slider:hover,
+scale.vertical.marks-after:not(.marks-before) > trough > slider:hover,
+scale.vertical.marks-before.marks-after > trough > slider:hover,
+scale.vertical.fine-tune > trough > slider:hover,
+scale.vertical:not(.marks-before):not(.marks-after).fine-tune > trough > slider:hover,
+scale.vertical.marks-before:not(.marks-after).fine-tune > trough > slider:hover,
+scale.vertical.marks-after:not(.marks-before).fine-tune > trough > slider:hover,
+scale.vertical.marks-before.marks-after.fine-tune > trough > slider:hover {
+  min-width: 18px;
+  min-height: 18px;
+  margin: -6px;
+  padding: 0;
+  border: none;
+  border-style: none;
+  border-radius: 9999px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #f4f7fb 55%, #dce3ee 100%);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1.0), inset 0 -1px 1px rgba(0, 0, 0, 0.15), 0 0 0 1px alpha(@accent_bg_color, 0.45), 0 2px 6px rgba(0, 0, 0, 0.48);
+  transform: none;
+}
+
+/* Active (pressed/dragging) state: solid glossy circle + accent halo, zero size jump */
+scale > trough > slider:active,
+scale.horizontal:not(.marks-before):not(.marks-after) > trough > slider:active,
+scale.horizontal.marks-before:not(.marks-after) > trough > slider:active,
+scale.horizontal.marks-after:not(.marks-before) > trough > slider:active,
+scale.horizontal.marks-before.marks-after > trough > slider:active,
+scale.horizontal.fine-tune > trough > slider:active,
+scale.horizontal:not(.marks-before):not(.marks-after).fine-tune > trough > slider:active,
+scale.horizontal.marks-before:not(.marks-after).fine-tune > trough > slider:active,
+scale.horizontal.marks-after:not(.marks-before).fine-tune > trough > slider:active,
+scale.horizontal.marks-before.marks-after.fine-tune > trough > slider:active,
+scale.vertical:not(.marks-before):not(.marks-after) > trough > slider:active,
+scale.vertical.marks-before:not(.marks-after) > trough > slider:active,
+scale.vertical.marks-after:not(.marks-before) > trough > slider:active,
+scale.vertical.marks-before.marks-after > trough > slider:active,
+scale.vertical.fine-tune > trough > slider:active,
+scale.vertical:not(.marks-before):not(.marks-after).fine-tune > trough > slider:active,
+scale.vertical.marks-before:not(.marks-after).fine-tune > trough > slider:active,
+scale.vertical.marks-after:not(.marks-before).fine-tune > trough > slider:active,
+scale.vertical.marks-before.marks-after.fine-tune > trough > slider:active {
+  min-width: 18px;
+  min-height: 18px;
+  margin: -6px;
+  padding: 0;
+  border: none;
+  border-style: none;
+  border-radius: 9999px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #f6f9fd 55%, #e2e8f2 100%);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1.0), inset 0 -1px 1px rgba(0, 0, 0, 0.12), 0 0 0 3px alpha(@accent_bg_color, 0.58), 0 2px 8px rgba(0, 0, 0, 0.50);
+  transform: none;
+}
+
+/* Disabled state */
+scale > trough > slider:disabled,
+scale.horizontal:not(.marks-before):not(.marks-after) > trough > slider:disabled,
+scale.horizontal.marks-before:not(.marks-after) > trough > slider:disabled,
+scale.horizontal.marks-after:not(.marks-before) > trough > slider:disabled,
+scale.horizontal.marks-before.marks-after > trough > slider:disabled,
+scale.horizontal.fine-tune > trough > slider:disabled,
+scale.horizontal:not(.marks-before):not(.marks-after).fine-tune > trough > slider:disabled,
+scale.horizontal.marks-before:not(.marks-after).fine-tune > trough > slider:disabled,
+scale.horizontal.marks-after:not(.marks-before).fine-tune > trough > slider:disabled,
+scale.horizontal.marks-before.marks-after.fine-tune > trough > slider:disabled,
+scale.vertical:not(.marks-before):not(.marks-after) > trough > slider:disabled,
+scale.vertical.marks-before:not(.marks-after) > trough > slider:disabled,
+scale.vertical.marks-after:not(.marks-before) > trough > slider:disabled,
+scale.vertical.marks-before.marks-after > trough > slider:disabled,
+scale.vertical.fine-tune > trough > slider:disabled,
+scale.vertical:not(.marks-before):not(.marks-after).fine-tune > trough > slider:disabled,
+scale.vertical.marks-before:not(.marks-after).fine-tune > trough > slider:disabled,
+scale.vertical.marks-after:not(.marks-before).fine-tune > trough > slider:disabled,
+scale.vertical.marks-before.marks-after.fine-tune > trough > slider:disabled {
+  min-width: 18px;
+  min-height: 18px;
+  margin: -6px;
+  padding: 0;
+  border: none;
+  border-style: none;
+  border-radius: 9999px;
+  background-color: #eef2f7;
+  background-image: linear-gradient(to bottom, #ffffff, #e6ebf2);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto;
+  opacity: 0.55;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Backdrop state */
+scale > trough > slider:backdrop,
+scale.horizontal:not(.marks-before):not(.marks-after) > trough > slider:backdrop,
+scale.horizontal.marks-before:not(.marks-after) > trough > slider:backdrop,
+scale.horizontal.marks-after:not(.marks-before) > trough > slider:backdrop,
+scale.horizontal.marks-before.marks-after > trough > slider:backdrop,
+scale.horizontal.fine-tune > trough > slider:backdrop,
+scale.horizontal:not(.marks-before):not(.marks-after).fine-tune > trough > slider:backdrop,
+scale.horizontal.marks-before:not(.marks-after).fine-tune > trough > slider:backdrop,
+scale.horizontal.marks-after:not(.marks-before).fine-tune > trough > slider:backdrop,
+scale.horizontal.marks-before.marks-after.fine-tune > trough > slider:backdrop,
+scale.vertical:not(.marks-before):not(.marks-after) > trough > slider:backdrop,
+scale.vertical.marks-before:not(.marks-after) > trough > slider:backdrop,
+scale.vertical.marks-after:not(.marks-before) > trough > slider:backdrop,
+scale.vertical.marks-before.marks-after > trough > slider:backdrop,
+scale.vertical.fine-tune > trough > slider:backdrop,
+scale.vertical:not(.marks-before):not(.marks-after).fine-tune > trough > slider:backdrop,
+scale.vertical.marks-before:not(.marks-after).fine-tune > trough > slider:backdrop,
+scale.vertical.marks-after:not(.marks-before).fine-tune > trough > slider:backdrop,
+scale.vertical.marks-before.marks-after.fine-tune > trough > slider:backdrop {
+  opacity: 0.75;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Switch slider (solid glossy pill + mirror-margin invariant, zero jump)
+ *    Unchecked (idle / :hover / :active) -> margin: 2px -6px 2px 2px;
+ *    Checked   (idle / :hover / :active) -> margin: 2px 2px 2px -6px;
+ * -------------------------------------------------------------------------- */
+switch > slider {
+  min-width: 20px;
+  min-height: 14px;
+  margin: 2px -6px 2px 2px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #edf2f8 55%, #cfd8e4 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.30), 0 1px 3px rgba(0, 0, 0, 0.40);
+  transition: background 150ms cubic-bezier(0, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+switch:hover > slider {
+  margin: 2px -6px 2px 2px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #f4f7fb 55%, #dce3ee 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1.0), inset 0 -1px 1px rgba(0, 0, 0, 0.15), 0 0 0 1px alpha(@accent_bg_color, 0.40), 0 2px 4px rgba(0, 0, 0, 0.42);
+}
+
+switch:active > slider {
+  margin: 2px -6px 2px 2px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #f6f9fd 55%, #e2e8f2 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1.0), inset 0 -1px 1px rgba(0, 0, 0, 0.12), 0 0 0 3px alpha(@accent_bg_color, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+switch:checked > slider {
+  margin: 2px 2px 2px -6px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #edf2f8 55%, #cfd8e4 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.98), inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.30), 0 1px 3px rgba(0, 0, 0, 0.40);
+}
+
+switch:checked:hover > slider {
+  margin: 2px 2px 2px -6px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #f4f7fb 55%, #dce3ee 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1.0), inset 0 -1px 1px rgba(0, 0, 0, 0.15), 0 0 0 1px alpha(@accent_bg_color, 0.40), 0 2px 4px rgba(0, 0, 0, 0.42);
+}
+
+switch:checked:active > slider {
+  margin: 2px 2px 2px -6px;
+  background-color: #e4eaf2;
+  background-image: linear-gradient(to bottom, #ffffff 0%, #f6f9fd 55%, #e2e8f2 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 1.0), inset 0 -1px 1px rgba(0, 0, 0, 0.12), 0 0 0 3px alpha(@accent_bg_color, 0.55), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+switch:disabled > slider,
+switch:checked:disabled > slider {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+switch:backdrop > slider,
+switch:checked:backdrop > slider {
+  opacity: 0.75;
+  box-shadow: none;
+}

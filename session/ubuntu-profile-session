@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROFILE="${1:-tahoe}"
+SWITCHER="$HOME/.local/bin/ubuntu-profile-switch"
+mkdir -p "$HOME/.cache" 2>/dev/null || true
+if [ -x "$SWITCHER" ]; then
+  "$SWITCHER" switch "$PROFILE" >> "$HOME/.cache/ubuntu-profile-session.log" 2>&1 || true
+fi
+exec /usr/bin/gnome-session --session=ubuntu

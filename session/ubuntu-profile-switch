@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Profile switcher for isolated Ubuntu (macOS Tahoe vs Vanilla) GNOME sessions."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PROFILES_DIR = Path.home() / ".config" / "ubuntu-desktop-profiles"
+ACTIVE_FILE = PROFILES_DIR / "active"
+GTK4_PATH = Path.home() / ".config" / "gtk-4.0"
+
+VALID_PROFILES = ("tahoe", "vanilla")
+
+# Only isolated appearance, wallpaper, break-reminder fade, and extension keys.
+# Pinned Dock favorite-apps, input-source shortcuts, media-keys, app-folders,
+# and bookmarks are intentionally excluded so they remain shared across sessions.
+SCALAR_KEYS = (
+    "/org/gnome/desktop/interface/gtk-theme",
+    "/org/gnome/desktop/interface/icon-theme",
+    "/org/gnome/desktop/interface/cursor-theme",
+    "/org/gnome/desktop/interface/color-scheme",
+    "/org/gnome/desktop/interface/accent-color",
+    "/org/gnome/desktop/interface/enable-hot-corners",
+    "/org/gnome/desktop/wm/preferences/button-layout",
+    "/org/gnome/mutter/center-new-windows",
+    "/org/gnome/desktop/background/picture-uri",
+    "/org/gnome/desktop/background/picture-uri-dark",
+    "/org/gnome/shell/enabled-extensions",
+    "/org/gnome/shell/disabled-extensions",
+    "/org/gnome/desktop/break-reminders/movement/fade-screen",
+    "/org/gnome/desktop/break-reminders/eyesight/fade-screen",
+)
+
+EXTENSIONS_DCONF_ROOT = "/org/gnome/shell/extensions/"
+
+
+def _run(cmd: list[str], input_text: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        cmd,
+        input=input_text,
+        text=True,
+        capture_output=True,
+        check=check,
+    )
+
+
+def save_profile(profile: str) -> None:
+    if profile not in VALID_PROFILES:
+        raise ValueError(f"Unsupported profile: {profile}")
+
+    pdir = PROFILES_DIR / profile
+    pdir.mkdir(parents=True, exist_ok=True)
+    (pdir / "gtk-4.0").mkdir(parents=True, exist_ok=True)
+
+    scalars: dict[str, str | None] = {}
+    for key in SCALAR_KEYS:
+        res = _run(["dconf", "read", key], check=False)
+        val = res.stdout.strip()
+        scalars[key] = val if (res.returncode == 0 and val != "") else None
+
+    (pdir / "scalars.json").write_text(
+        json.dumps(scalars, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+    ext_dump = _run(["dconf", "dump", EXTENSIONS_DCONF_ROOT], check=True).stdout
+    (pdir / "extensions.ini").write_text(ext_dump, encoding="utf-8")
+
+
+def _sync_gtk4_symlink(profile: str) -> None:
+    target = PROFILES_DIR / profile / "gtk-4.0"
+    target.mkdir(parents=True, exist_ok=True)
+
+    if GTK4_PATH.is_symlink():
+        if GTK4_PATH.resolve() == target.resolve():
+            return
+        GTK4_PATH.unlink()
+    elif GTK4_PATH.exists():
+        backup = GTK4_PATH.with_name(f"gtk-4.0.bak.{int(time.time())}")
+        shutil.move(str(GTK4_PATH), str(backup))
+
+    GTK4_PATH.parent.mkdir(parents=True, exist_ok=True)
+    os.symlink(str(target), str(GTK4_PATH))
+
+
+def _load_profile_dconf(profile: str) -> None:
+    pdir = PROFILES_DIR / profile
+    scalars_file = pdir / "scalars.json"
+    ext_file = pdir / "extensions.ini"
+
+    if scalars_file.exists():
+        scalars = json.loads(scalars_file.read_text(encoding="utf-8"))
+        for key in SCALAR_KEYS:
+            if key not in scalars:
+                continue
+            val = scalars[key]
+            if val is None:
+                _run(["dconf", "reset", key], check=False)
+            else:
+                _run(["dconf", "write", key, str(val)], check=True)
+
+    if ext_file.exists():
+        ext_ini = ext_file.read_text(encoding="utf-8")
+        _run(["dconf", "reset", "-f", EXTENSIONS_DCONF_ROOT], check=True)
+        if ext_ini.strip():
+            _run(["dconf", "load", EXTENSIONS_DCONF_ROOT], input_text=ext_ini, check=True)
+
+
+def load_profile(profile: str) -> None:
+    if profile not in VALID_PROFILES:
+        raise ValueError(f"Unsupported profile: {profile}")
+
+    PROFILES_DIR.mkdir(parents=True, exist_ok=True)
+    _load_profile_dconf(profile)
+    _sync_gtk4_symlink(profile)
+    ACTIVE_FILE.write_text(profile + "\n", encoding="utf-8")
+
+
+def switch_profile(target: str) -> None:
+    if target not in VALID_PROFILES:
+        raise ValueError(f"Unsupported profile: {target}")
+
+    PROFILES_DIR.mkdir(parents=True, exist_ok=True)
+    prev = ACTIVE_FILE.read_text(encoding="utf-8").strip() if ACTIVE_FILE.exists() else ""
+
+    if prev in VALID_PROFILES and prev != target:
+        save_profile(prev)
+        _load_profile_dconf(target)
+        ACTIVE_FILE.write_text(target + "\n", encoding="utf-8")
+    elif prev not in VALID_PROFILES:
+        _load_profile_dconf(target)
+        ACTIVE_FILE.write_text(target + "\n", encoding="utf-8")
+    else:
+        ACTIVE_FILE.write_text(target + "\n", encoding="utf-8")
+
+    _sync_gtk4_symlink(target)
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 3 or argv[1] not in ("save", "switch", "load") or argv[2] not in VALID_PROFILES:
+        print("Usage: ubuntu-profile-switch {save|switch|load} {tahoe|vanilla}", file=sys.stderr)
+        return 2
+
+    cmd, profile = argv[1], argv[2]
+    if cmd == "save":
+        save_profile(profile)
+    elif cmd == "load":
+        load_profile(profile)
+    else:
+        switch_profile(profile)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
