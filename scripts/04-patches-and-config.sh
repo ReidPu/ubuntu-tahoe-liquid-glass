@@ -189,6 +189,33 @@ if extension_exists "Vitals@CoreCoding.com"; then
   dconf write "$VT_ROOT/show-battery" "false"
 fi
 
+# 7b. tasks-in-panel tuning (keep clock centered, hide user/favorites/recent/workspaces-bar)
+if extension_exists "tasks-in-panel@fthx"; then
+  TP_ROOT="/org/gnome/shell/extensions/tasks-in-panel"
+  dconf write "$TP_ROOT/move-date" "false"
+  dconf write "$TP_ROOT/show-user-id" "false"
+  dconf write "$TP_ROOT/show-favorites-menu" "false"
+  dconf write "$TP_ROOT/show-recent-apps-menu" "false"
+  dconf write "$TP_ROOT/show-workspaces-bar" "false"
+  dconf write "$TP_ROOT/show-activities" "true"
+  dconf write "$TP_ROOT/show-active-workspace" "true"
+  dconf write "$TP_ROOT/show-focused-window" "true"
+  dconf write "$TP_ROOT/show-window-icon" "true"
+  dconf write "$TP_ROOT/show-window-app" "false"
+  dconf write "$TP_ROOT/show-window-title" "false"
+  dconf write "$TP_ROOT/show-plus-minus" "false"
+  dconf write "$TP_ROOT/show-show-desktop" "false"
+  dconf write "$TP_ROOT/center-tasks" "false"
+  dconf write "$TP_ROOT/accent-panel" "false"
+  dconf write "$TP_ROOT/use-background-color" "false"
+  dconf write "$TP_ROOT/light-style" "true"
+fi
+
+# 7c. compiz-windows-effect preset (if installed)
+if extension_exists "compiz-windows-effect@hermes83.github.com"; then
+  dconf write /org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/preset "'R'"
+fi
+
 # 8. Enable installed extensions and disable conflicting ones (strictly disjoint)
 TO_ENABLE=()
 for uuid in "$USER_THEME_UUID" "$FTO_UUID" "$LG_UUID" "$DHRUVA_UUID" "$BMS_UUID" "${CURATED_EXTS[@]}" "${FULL_EXTRA_EXTS[@]}"; do
